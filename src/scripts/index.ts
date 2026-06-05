@@ -8,20 +8,40 @@ const client = new OpenAI({
 
 export const chatSession = {
   async sendMessage(prompt: string) {
-    const completion = await client.chat.completions.create({
-  model: "nvidia/nemotron-3-ultra-550b-a55b:free",
-  messages: [
-    {
-      role: "user",
-      content: prompt,
-    },
-  ],
-});
+    try {
+      const completion = await client.chat.completions.create({
+        model: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        messages: [
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
+      });
 
-    return {
-      response: {
-        text: () => completion.choices[0]?.message?.content || "",
-      },
-    };
+      console.log(
+        "COMPLETION FULL:",
+        JSON.stringify(completion, null, 2)
+      );
+
+      return {
+        response: {
+          text: () => {
+            if (
+              !completion ||
+              !completion.choices ||
+              completion.choices.length === 0
+            ) {
+              throw new Error("No choices returned from OpenRouter");
+            }
+
+            return completion.choices[0].message?.content ?? "";
+          },
+        },
+      };
+    } catch (error) {
+      console.error("OPENROUTER ERROR:", error);
+      throw error;
+    }
   },
 };

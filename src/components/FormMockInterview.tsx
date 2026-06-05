@@ -123,7 +123,18 @@ export const FormMockInterview = ({ initialData }: FormMockInterviewProps) => {
     `;
 
     const aiResult = await chatSession.sendMessage(prompt);
-    const cleanResponse = cleanAiResponse(aiResult.response.text());
+
+console.log("AI RESULT =>", aiResult);
+
+if (!aiResult || !aiResult.response) {
+  throw new Error("No response received from AI");
+}
+
+const responseText = await aiResult.response.text();
+
+console.log("RESPONSE TEXT =>", responseText);
+
+const cleanResponse = cleanAiResponse(responseText);
 
     return cleanResponse;
   };
